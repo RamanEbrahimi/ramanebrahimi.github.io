@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1c2128">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f8f9f5">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="First Assist">
 <link rel="manifest" href="/first-assist/app/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/first-assist/app/icons/icon.svg">
@@ -16,29 +16,135 @@
 <title>First Assist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#111418;color:#e6e8eb;font:15px/1.5 Inter,system-ui,sans-serif}
-#gate{max-width:22rem;margin:18vh auto 0;padding:0 1rem}
-#gate h1{font-size:1.25rem;font-weight:600;margin:0 0 .25rem}
-#gate p{margin:0 0 1.25rem;color:#9da7b3}
-#key{width:100%;box-sizing:border-box;padding:.65rem .8rem;border:1px solid #30363d;border-radius:.6rem;background:#1c2128;color:inherit;font:inherit}
-#gate button{margin-top:.75rem;width:100%;padding:.65rem;border:0;border-radius:.6rem;background:#2f81f7;color:#fff;font:inherit;font-weight:500;cursor:pointer}
-#status{max-width:22rem;margin:.75rem auto 0;padding:0 1rem;min-height:1.5em;color:#ffb347}
-#status.note{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-width:none;margin:0;padding:.4rem 1rem;background:#1c2128;font-size:.85rem;cursor:pointer}
-#gate label{display:flex;gap:.5rem;align-items:center;margin-top:.75rem;color:#9da7b3;font-size:.9rem}
+/* Light "map sheet" look, shared with the app (src/theme.css): ink on quad paper, purple = seen from the air only. */
+html,body{margin:0;min-height:100%;background:#ecefe6;color:#18211c;font:17px/1.5 Barlow,system-ui,sans-serif}
+#gate{display:flex;flex-wrap:wrap;min-height:100vh;min-height:100dvh}
+#art{position:relative;flex:999 1 520px;min-height:30vh;overflow:hidden;background:#e4e8db}
+#art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#legend{position:absolute;left:24px;bottom:24px;max-width:calc(100% - 48px);box-sizing:border-box;margin:0;padding:12px 16px;list-style:none;background:#f8f9f5;border:1px solid #cdd3c6;border-radius:6px;font-size:15px}
+#legend li{display:flex;align-items:center;gap:8px}
+#legend li+li{margin-top:6px}
+#legend i{flex:none;box-sizing:border-box;width:12px;height:12px;border-radius:50%;border:2px solid #8a2a8c;background:#f8f9f5}
+#legend li+li i{border:3px solid #18211c}
+#panel{flex:1 1 380px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:48px 40px;background:#f8f9f5;border-left:1px solid #cdd3c6}
+#panel .mark{font:600 22px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:.01em}
+#panel h1{margin:12px 0;max-width:11em;font:600 clamp(34px,4.2vw,46px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif}
+#panel p{margin:0;max-width:34em;color:#4e5a53}
+#gate-form{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:0}
+#gate-form label[for=key]{font-weight:600}
+#key{min-height:48px;box-sizing:border-box;padding:0 14px;border:1.5px solid #18211c;border-radius:6px;background:#fff;color:inherit;font:inherit}
+#gate-form label.keep{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
+#remember{flex:none;width:20px;height:20px;accent-color:#8a2a8c}
+#gate button{min-height:48px;padding:0 20px;border:0;border-radius:6px;background:#18211c;color:#f8f9f5;font:inherit;font-weight:600;cursor:pointer}
+#gate button:disabled,#key:disabled{opacity:.55;cursor:default}
+#gate :focus-visible{outline:3px solid #8a2a8c;outline-offset:2px}
+#status{box-sizing:border-box;max-width:420px;margin:0;padding:14px 16px;background:#f6ead3;border:1px solid #c79a4b;border-radius:6px;color:#4a2a00}
+#status:empty{display:none}
+#status[data-kind=busy]{padding:0;background:none;border:0;color:#4e5a53}
+#retry{max-width:420px}
+#retry p{margin-top:8px;font-size:15px}
+#status.note{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-width:none;padding:.4rem 1rem;border:0;border-top:1px solid #cdd3c6;border-radius:0;background:#f8f9f5;color:#18211c;font-size:.85rem;cursor:pointer}
 #root{position:fixed;inset:0}
 </style>
 </head>
 <body>
-<form id="gate" autocomplete="off">
-  <h1>First Assist</h1>
-  <p>Finds undocumented boulders with first-ascent potential. Paste your key to open the app.</p>
-  <input id="key" type="password" placeholder="First Assist key" autofocus>
-  <label><input id="remember" type="checkbox"> Keep me signed in on this phone</label>
-  <button type="submit">Open</button>
-</form>
-<p id="status" role="status"></p>
+<main id="gate">
+  <div id="art">
+    <svg aria-hidden="true" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="0" width="1200" height="800" fill="#E4E8DB"></rect>
+<g fill="none" stroke="#A9763F" stroke-width="1" opacity="0.6">
+<path d="M240 250 C240 208 270 190 300 196 S360 220 363 250 S324 307 300 310 S240 286 240 250Z"></path>
+<path d="M190 250 C190 173 245 140 300 151 S410 195 416 250 S344 355 300 360 S190 316 190 250Z"></path>
+<path d="M90 250 C90 103 195 40 300 61 S510 145 520 250 S384 450 300 460 S90 376 90 250Z"></path>
+<path d="M930 560 C930 525 955 510 980 515 S1030 535 1033 560 S1000 607 980 610 S930 590 930 560Z"></path>
+<path d="M830 560 C830 455 905 410 980 425 S1130 485 1138 560 S1040 702 980 710 S830 650 830 560Z"></path>
+<path d="M376 800 C426 660 476 540 536 420 S666 150 716 0"></path>
+<path d="M388 800 C438 660 488 540 548 420 S678 150 728 0"></path>
+<path d="M412 800 C462 660 512 540 572 420 S702 150 752 0"></path>
+<path d="M424 800 C474 660 524 540 584 420 S714 150 764 0"></path>
+<path d="M470 800 C520 660 575 545 640 425 S770 160 830 0"></path>
+<path d="M540 800 C590 670 650 560 720 440 S860 190 930 0"></path>
+<path d="M300 800 C350 680 390 560 440 470 S540 240 580 0"></path>
+<path d="M0 520 C80 500 150 540 210 620 S280 740 300 800"></path>
+<path d="M1200 120 C1100 150 1040 220 1010 300 S960 380 900 400"></path>
+</g>
+<g fill="none" stroke="#A9763F" stroke-width="2" opacity="0.7">
+<path d="M140 250 C140 138 220 90 300 106 S460 170 468 250 S364 402 300 410 S140 346 140 250Z"></path>
+<path d="M880 560 C880 490 930 460 980 470 S1080 510 1085 560 S1020 655 980 660 S880 620 880 560Z"></path>
+<path d="M400 800 C450 660 500 540 560 420 S690 150 740 0"></path>
+</g>
+<path d="M0 640 C150 620 260 690 360 800" fill="none" stroke="#3F7FA6" stroke-width="1.5" stroke-dasharray="10 4 2 4"></path>
+<path d="M840 800 C820 610 900 390 1200 310" fill="none" stroke="#18211C" stroke-width="1.5" stroke-dasharray="9 6" opacity="0.7"></path>
+<path d="M420 740 L730 100 Q745 70 778 82 Q812 96 800 128 L492 762 Q476 790 444 778 Q410 764 420 740 Z" fill="#8A2A8C" fill-opacity="0.08" stroke="#8A2A8C" stroke-width="2"></path>
+<g stroke="#8A2A8C" stroke-width="1.8">
+<circle cx="462" cy="730" r="6" fill="#ef6f21"></circle>
+<circle cx="478" cy="705" r="4" fill="#e2472a"></circle>
+<circle cx="470" cy="690" r="7" fill="#eeaa2c"></circle>
+<circle cx="495" cy="672" r="5" fill="#b0d33a"></circle>
+<circle cx="510" cy="640" r="4" fill="#ef6f21"></circle>
+<circle cx="505" cy="612" r="6" fill="#eeaa2c"></circle>
+<circle cx="528" cy="598" r="5" fill="#e2472a"></circle>
+<circle cx="520" cy="575" r="9" fill="#b0d33a"></circle>
+<circle cx="545" cy="560" r="4" fill="#eeaa2c"></circle>
+<circle cx="538" cy="535" r="6" fill="#72fb9c"></circle>
+<circle cx="556" cy="495" r="7" fill="#eeaa2c"></circle>
+<circle cx="578" cy="480" r="4" fill="#b0d33a"></circle>
+<circle cx="572" cy="455" r="6" fill="#e2472a"></circle>
+<circle cx="596" cy="440" r="8" fill="#72fb9c"></circle>
+<circle cx="612" cy="398" r="5" fill="#ef6f21"></circle>
+<circle cx="606" cy="372" r="6" fill="#b0d33a"></circle>
+<circle cx="630" cy="358" r="4" fill="#eeaa2c"></circle>
+<circle cx="624" cy="330" r="7" fill="#72fb9c"></circle>
+<circle cx="648" cy="315" r="5" fill="#e2472a"></circle>
+<circle cx="668" cy="272" r="4" fill="#b0d33a"></circle>
+<circle cx="662" cy="245" r="8" fill="#ef6f21"></circle>
+<circle cx="686" cy="230" r="5" fill="#72fb9c"></circle>
+<circle cx="680" cy="203" r="6" fill="#eeaa2c"></circle>
+<circle cx="706" cy="188" r="4" fill="#e2472a"></circle>
+<circle cx="700" cy="160" r="7" fill="#b0d33a"></circle>
+<circle cx="724" cy="145" r="5" fill="#eeaa2c"></circle>
+<circle cx="744" cy="108" r="4" fill="#ef6f21"></circle>
+<circle cx="940" cy="600" r="5" fill="#ef6f21"></circle>
+<circle cx="1010" cy="640" r="6" fill="#e2472a"></circle>
+<circle cx="1050" cy="520" r="4" fill="#eeaa2c"></circle>
+<circle cx="200" cy="560" r="5" fill="#ef6f21"></circle>
+<circle cx="240" cy="600" r="4" fill="#e2472a"></circle>
+</g>
+<g stroke="#18211C" stroke-width="2.4">
+<circle cx="488" cy="650" r="8" fill="#72fb9c"></circle>
+<circle cx="560" cy="522" r="5" fill="#ef6f21"></circle>
+<circle cx="642" cy="288" r="6" fill="#eeaa2c"></circle>
+<circle cx="720" cy="118" r="6" fill="#72fb9c"></circle>
+</g>
+<circle cx="590" cy="415" r="7" fill="#eeaa2c" stroke="#8A2A8C" stroke-width="1.8"></circle>
+</svg>
+    <ul id="legend">
+      <li><i></i>Purple edge: a likely boulder seen from the air</li>
+      <li><i></i>Black edge: a climber checked it</li>
+    </ul>
+  </div>
+  <div id="panel">
+    <div>
+      <div class="mark">First Assist</div>
+      <h1>Find boulders nobody has documented yet</h1>
+      <p>First Assist reads LiDAR and aerial photos of climbing areas and marks the likely boulders that are missing from OpenBeta.</p>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="retry" hidden>
+      <button type="button" id="retry-btn">Try again</button>
+      <p>Trying again is safe. Still down after a few minutes? Tell Raman.</p>
+    </div>
+    <form id="gate-form" autocomplete="off">
+      <label for="key">Your First Assist key</label>
+      <input id="key" type="password" autofocus>
+      <label class="keep"><input id="remember" type="checkbox"> Keep me signed in on this device, so saved areas open with no signal</label>
+      <button type="submit">Unlock First Assist</button>
+      <p>No key? Keys are handed out one by one. Ask Raman for yours.</p>
+    </form>
+  </div>
+</main>
 <script type="module">
 // Shared by publish-site.mjs (Node) and the website gate page (browser; inlined there verbatim, so keep it
 // dependency-free). Format: 12-byte IV || AES-256-GCM ciphertext (tag included). Key: 32 bytes as 64 hex chars.
@@ -66,7 +172,7 @@ async function decrypt(subtle, hex, bytes) {
 // -> set window.__FA_CONFIG__ -> mount the app from object URLs. Nothing of the app exists before a key is accepted.
 
 const INVALID = "That key isn't valid."
-const OFFLINE = "First Assist is offline right now; the lab PC isn't reachable."
+const OFFLINE = 'The First Assist server is not answering, so your key could not be checked. Nothing is wrong with the key: the map data lives on one lab computer, and it is switched off or has lost its connection.'
 const STALE = 'This build is out of date; ask Raman to republish.'
 const LOADING = 'Unlocking…'
 const SAVED = 'Offline: using the saved copy'
@@ -77,7 +183,13 @@ const hex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).p
 // storage: per-tab (sessionStorage). persistent: only written when "Keep me signed in on this phone" is on (localStorage).
 function createGate(doc, { api, app, fetch, subtle, storage, persistent = globalThis.localStorage, caches = globalThis.caches, setConfig, reload = () => location.reload() }) {
   let busy = false
-  const status = (t) => { const el = doc.getElementById('status'); if (el) el.textContent = t }
+  // #retry (a "Try again" button and who to tell) shows only while the server is unreachable; data-kind styles the notice
+  const status = (t) => {
+    const el = doc.getElementById('status')
+    if (el) { el.textContent = t; if (el.dataset) el.dataset.kind = t === LOADING ? 'busy' : 'warn' }
+    const retry = doc.getElementById('retry')
+    if (retry) retry.hidden = t !== OFFLINE
+  }
   const lock = (on) => { for (const el of doc.querySelectorAll('#gate input, #gate button')) el.disabled = on }
   const get = (k, st = storage) => { try { return st?.getItem(k) ?? null } catch { return null } }
   const put = (k, v, st = storage) => { try { if (v == null) st?.removeItem(k); else st?.setItem(k, v) } catch { /* private mode */ } }
@@ -158,8 +270,10 @@ function createGate(doc, { api, app, fetch, subtle, storage, persistent = global
   }
 
   function mount(jsPt, cssPt, note) {
-    doc.getElementById('gate')?.remove()
     const st = doc.getElementById('status')
+    if (st) doc.body.appendChild(st) // the notice sits inside the gate; lift it out so the saved-copy note survives
+    doc.getElementById('retry')?.remove()
+    doc.getElementById('gate')?.remove()
     if (note && st) { st.textContent = note; st.className = 'note'; st.onclick = () => st.remove() } else st?.remove()
     const link = doc.createElement('link')
     link.rel = 'stylesheet'
@@ -177,6 +291,7 @@ function createGate(doc, { api, app, fetch, subtle, storage, persistent = global
   async function boot() {
     const form = doc.getElementById('gate')
     form?.addEventListener('submit', (e) => { e.preventDefault(); submit(doc.getElementById('key')?.value) })
+    doc.getElementById('retry-btn')?.addEventListener('click', () => submit(doc.getElementById('key')?.value || get(KEY) || get(KEY, persistent)))
     const kept = get(KEY, persistent)
     const box = doc.getElementById('remember')
     if (kept && box) box.checked = true
