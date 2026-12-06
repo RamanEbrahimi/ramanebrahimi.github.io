@@ -1,12 +1,12 @@
 {
-  "version": "59d067b",
-  "built": "2026-12-04T16:43:58.628Z",
+  "version": "d09dbf1",
+  "built": "2026-12-06T20:56:54.610Z",
   "files": {
     "js": "app.js.enc",
     "css": "app.css.enc"
   },
   "sha256": {
-    "js": "737cae1a17507cba36fdb41b1bca876eb601bc5e529adda9c00351a8ed2f1665",
+    "js": "51a1694814fab70b3164461208a6fd7d5d7de5831dda70291a1a071539ccfa37",
     "css": "4b67f1e1b4b14b34c6848080986a528d34fa24835f952919888c99ce69230e08"
   }
 }
